@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -39,7 +40,6 @@ import com.pdm0126.taller1_00007324.R
 import java.text.NumberFormat
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-
 data class Pregunta(
     val id: Int,
     val pregunta: String,
@@ -93,7 +93,7 @@ fun androidPedia(modifier:Modifier = Modifier){
     var puntaje by rememberSaveable { mutableStateOf(0) }
     when (pantalla) {
 
-        "inicio" -> Inicio(
+        "inicio" -> inicio(
             empezarQuiz = { pantalla = "quiz" }
         )
 
@@ -104,7 +104,7 @@ fun androidPedia(modifier:Modifier = Modifier){
             }
         )
 
-        "resultado" -> ResultadoFinal(
+        "resultado" -> resultadoFinal(
             puntaje = puntaje,
             reiniciar = {
                 pantalla = "quiz"
@@ -115,156 +115,190 @@ fun androidPedia(modifier:Modifier = Modifier){
 }
 
 @Composable
-fun Inicio(modifier:Modifier = Modifier, empezarQuiz: () -> Unit) {
-    Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight()
-            .padding(horizontal = 20.dp),
+fun inicio(modifier:Modifier = Modifier, empezarQuiz: () -> Unit) {
+    Column(modifier=modifier.fillMaxSize().
+            verticalScroll(rememberScrollState()))
+    {
+        topBar()
+        Column(
+            modifier = modifier.fillMaxWidth().fillMaxHeight()
+                .padding(horizontal = 20.dp),
 
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            modifier = Modifier
-                .padding(bottom = 20.dp, top = 35.dp)
-                .align(alignment = Alignment.CenterHorizontally)
-        )
-        Text(
-            text = stringResource(R.string.subtitulo),
-            modifier = Modifier
-                .padding(bottom = 16.dp, top = 16.dp)
-                .align(alignment = Alignment.Start)
-        )
-        Text(
-            text = stringResource(R.string.nombre),
-            modifier = Modifier
-                .padding(bottom = 5.dp, top = 16.dp)
-                .align(alignment = Alignment.Start)
-        )
-        Text(
-            text = stringResource(R.string.carnet),
-            modifier = Modifier
-                .padding(bottom = 20.dp)
-                .align(alignment = Alignment.Start)
-        )
-    }
-    Column(
-        modifier = Modifier.fillMaxSize().padding(15.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ){
-        Button(
-            onClick = {
-                empezarQuiz()
-            }
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
-            Text(text = "Comenzar quiz")
+            Text(
+                text = stringResource(R.string.subtitulo),
+                modifier = Modifier
+                    .padding(bottom = 16.dp, top = 16.dp)
+                    .align(alignment = Alignment.Start)
+            )
+            Text(
+                text = stringResource(R.string.nombre),
+                modifier = Modifier
+                    .padding(bottom = 5.dp, top = 16.dp)
+                    .align(alignment = Alignment.Start)
+            )
+            Text(
+                text = stringResource(R.string.carnet),
+                modifier = Modifier
+                    .padding(bottom = 20.dp)
+                    .align(alignment = Alignment.Start)
+            )
+            Column(
+                modifier = Modifier.fillMaxSize().padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Button(
+                    onClick = {
+                        empezarQuiz()
+                    }
+                ) {
+                    Text(text = "Comenzar quiz")
+                }
+            }
         }
     }
 }
 
 @Composable
 fun quiz(modifier: Modifier= Modifier,terminarQuiz: (Int) -> Unit) {
+
     var indiceActual by rememberSaveable { mutableStateOf(0)}
     val preguntaActual=preguntaQuiz[indiceActual]
     var opcionSeleccionada by rememberSaveable {mutableStateOf<String?>(null)}
     var puntaje by rememberSaveable {mutableStateOf(0)}
 
-    Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight()
-            .padding(horizontal = 20.dp),
-
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            modifier = Modifier
-                .padding(bottom = 20.dp, top = 35.dp)
-                .align(alignment = Alignment.CenterHorizontally)
-        )
+    //esto nos permitira manejar el onclick del boton
+    fun siguientePregunta() {
+        if (indiceActual == 2) {
+            terminarQuiz(puntaje)
+        } else {
+            indiceActual++
+            opcionSeleccionada = null
+        }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(15.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ){
-        Text("Pregunta " + (indiceActual+1) + " de 3")
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())){
+        topBar()
 
-        Spacer(modifier = Modifier.height(24.dp))
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+        Column(
+            modifier = Modifier.fillMaxSize().padding(15.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ){
+            Text("Pregunta " + (indiceActual+1) + " de 3")
+
+            Spacer(modifier = Modifier.height(24.dp))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp)
             ) {
-                Text(text = preguntaActual.pregunta)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        preguntaActual.opciones.forEach { opcion ->
-            val colorBoton = when {
-                opcionSeleccionada == null -> Color.Gray
-                opcion == preguntaActual.respuesta -> Color.Green
-                opcion == opcionSeleccionada -> Color.Red
-                else -> Color.Gray
-            }
-            Button(
-                onClick = {
-                    if (opcionSeleccionada == null) {
-                        opcionSeleccionada = opcion
-                        if (opcion == preguntaActual.respuesta) {
-                            puntaje++
-                        }
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = colorBoton),
-                modifier = Modifier.fillMaxWidth()
-            ){
-                Text(opcion)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(15.dp))
-
-        Text("Puntaje $puntaje de 3")
-
-        Spacer(modifier = Modifier.height(15.dp))
-
-        if (opcionSeleccionada != null) {
-
-            Text("Dato curioso: " + preguntaActual.datoCurioso)
-            Spacer(modifier = Modifier.height(15.dp))
-            Button(
-                onClick = {
-                    if(indiceActual==2){
-                        terminarQuiz(puntaje)
-                    }else {
-                        indiceActual++
-                        opcionSeleccionada = null
-                    }
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = preguntaActual.pregunta)
                 }
-            ) {
-                if(indiceActual==2){
-                    Text("Ver resultado")
-                }else{
-                    Text("Siguiente")
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            preguntaActual.opciones.forEach { opcion ->
+                val colorBoton = when {
+                    opcionSeleccionada == null -> Color.Gray
+                    opcion == preguntaActual.respuesta -> Color.Green
+                    opcion == opcionSeleccionada -> Color.Red
+                    else -> Color.Gray
+                }
+                Button(
+                    onClick = {
+                        if (opcionSeleccionada == null) {
+                            opcionSeleccionada = opcion
+                            if (opcion == preguntaActual.respuesta) {
+                                puntaje++
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = colorBoton),
+                    modifier = Modifier.fillMaxWidth()
+                ){
+                    Text(opcion)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            Text("Puntaje $puntaje de 3")
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            if (opcionSeleccionada != null) {
+
+                Text("Dato curioso: " + preguntaActual.datoCurioso)
+                Spacer(modifier = Modifier.height(15.dp))
+                Button(
+                    onClick = {
+                        siguientePregunta()
+                    }
+                ) {
+                    if(indiceActual==2){
+                        Text("Ver resultado")
+                    }else{
+                        Text("Siguiente")
+                    }
                 }
             }
         }
     }
 }
 
+
 @Composable
-fun ResultadoFinal(modifier:Modifier = Modifier,puntaje: Int,reiniciar: () -> Unit){
+fun resultadoFinal(modifier:Modifier = Modifier,puntaje: Int,reiniciar: () -> Unit){
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        topBar()
+        Column(
+            modifier = modifier.fillMaxWidth().fillMaxHeight()
+                .padding(horizontal = 20.dp),
+
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            val mensaje = when (puntaje) {
+                3 -> "Lo hiciste super"
+                2 -> "Vas muy bien"
+                1, 0 -> "Hay que mejorar"
+                else -> "Resultado inválido"
+            }
+            Text(
+                mensaje,
+                modifier = Modifier
+                    .padding(bottom = 16.dp, top = 16.dp)
+                    .align(alignment = Alignment.CenterHorizontally)
+            )
+            Text(
+                text = "Obtuviste $puntaje de 3",
+                modifier = Modifier
+                    .padding(bottom = 16.dp, top = 16.dp)
+                    .align(alignment = Alignment.CenterHorizontally)
+            )
+            Button(
+                onClick = {
+                    reiniciar()
+                }
+            ) {
+                Text(text = "Reiniciar quiz")
+            }
+        }
+    }
+}
+
+@Composable
+fun topBar(modifier:Modifier = Modifier){
     Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight()
+        modifier = modifier.fillMaxWidth().height(100.dp)
             .padding(horizontal = 20.dp),
 
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -276,35 +310,6 @@ fun ResultadoFinal(modifier:Modifier = Modifier,puntaje: Int,reiniciar: () -> Un
                 .padding(bottom = 20.dp, top = 35.dp)
                 .align(alignment = Alignment.CenterHorizontally)
         )
-    }
-    Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight()
-            .padding(horizontal = 20.dp),
-
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ){
-        val mensaje = when (puntaje) {
-            3 -> "Lo hiciste super"
-            2 -> "Vas muy bien"
-            1, 0 -> "Hay que mejorar"
-            else -> "Resultado inválido"
-        }
-        Text(mensaje,
-            modifier = Modifier
-                .padding(bottom = 16.dp, top = 16.dp)
-                .align(alignment = Alignment.CenterHorizontally))
-        Text(text = "Obtuviste $puntaje de 3",
-            modifier = Modifier
-                .padding(bottom = 16.dp, top = 16.dp)
-                .align(alignment = Alignment.CenterHorizontally))
-        Button(
-            onClick = {
-                reiniciar()
-            }
-        ) {
-            Text(text = "Reiniciar quiz")
-        }
     }
 }
 
